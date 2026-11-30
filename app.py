@@ -33,6 +33,7 @@ def init_db():
         ]
         con.executemany("INSERT INTO internships(title,company,location,mode,stipend,duration,description,deadline) VALUES(?,?,?,?,?,?,?,?)", samples)
     con.commit(); con.close()
+    init_db()
 
 @app.route("/")
 def home():
@@ -109,5 +110,5 @@ def reset_demo():
     return redirect(url_for("home"))
 
 if __name__ == "__main__":
-    init_db()
+    
     app.run(debug=True)
