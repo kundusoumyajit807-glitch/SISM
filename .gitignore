@@ -1,0 +1,13 @@
+# Python virtual environment and cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local SQLite database (created automatically)
+sism.db
+
+# Local settings
+.env
+.vscode/
+.DS_Store
