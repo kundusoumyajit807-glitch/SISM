@@ -27,13 +27,23 @@ def init_db():
     """)
     if con.execute("SELECT COUNT(*) FROM internships").fetchone()[0] == 0:
         samples = [
-          ("Python Developer Intern","TechNova Solutions","Kolkata","Hybrid","₹8,000/month","3 months","Work on Python and Flask applications. Basic Python and database knowledge preferred.","2027-01-15"),
-          ("Web Development Intern","BrightByte","Remote","Remote","₹6,000/month","2 months","Assist with responsive websites using HTML, CSS and JavaScript.","2027-01-20"),
-          ("Data Analyst Intern","InsightWorks","Howrah","On-site","₹7,500/month","3 months","Prepare reports and analyze datasets using spreadsheets and Python.","2027-01-25")
+            ("Python Developer Intern","TechNova Solutions","Kolkata","Hybrid","₹8,000/month","3 months","Work on Python and Flask applications. Basic Python and database knowledge preferred.","2027-01-15"),
+            ("Web Development Intern","BrightByte","Remote","Remote","₹6,000/month","2 months","Assist with responsive websites using HTML, CSS and JavaScript.","2027-01-20"),
+            ("Data Analyst Intern","InsightWorks","Howrah","On-site","₹7,500/month","3 months","Prepare reports and analyze datasets using spreadsheets and Python.","2027-01-25")
         ]
-        con.executemany("INSERT INTO internships(title,company,location,mode,stipend,duration,description,deadline) VALUES(?,?,?,?,?,?,?,?)", samples)
-    con.commit(); con.close()
-    init_db()
+
+        con.executemany(
+            "INSERT INTO internships(title,company,location,mode,stipend,duration,description,deadline) VALUES(?,?,?,?,?,?,?,?)",
+            samples
+        )
+
+    # এগুলো if ব্লকের বাইরে থাকবে
+    con.commit()
+    con.close()
+
+
+# Initialize database
+init_db()
 
 @app.route("/")
 def home():
