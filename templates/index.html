@@ -1,1 +1,85 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SISM | Student Internship Management System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">S</div><div><b>SISM</b><small>Student Internship Management System</small></div></div>
+  <nav><a href="#dashboard">Dashboard</a><a href="#internships">Internships</a><a href="#student">Student</a><a href="#employer">Employer</a><a href="#admin">Admin</a></nav>
+</header>
+<main>
+<section class="hero">
+ <div><span class="eyebrow">CAREER • EXPERIENCE • OPPORTUNITY</span><h1>Find the internship<br><em>that moves you forward.</em></h1>
+ <p>A simple platform connecting students with internship opportunities and helping employers manage applications.</p>
+ <a class="btn" href="#internships">Explore internships</a></div>
+ <div class="hero-card"><div class="hero-icon">✦</div><p class="muted">OPPORTUNITIES AWAIT</p><h2>Learn. Apply.<br>Grow.</h2><div class="mini-line"></div><small>One platform for your next step.</small></div>
+</section>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="messages">{% for category,message in messages %}<div class="alert {{category}}">{{message}}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<section id="dashboard" class="section">
+ <div class="section-head"><div><span class="eyebrow">OVERVIEW</span><h2>System dashboard</h2></div><span class="tag">DEMO MODE · NO LOGIN REQUIRED</span></div>
+ <div class="stats">
+  <div class="stat"><span>Total internships</span><strong>{{ counts.internships }}</strong><small>Available postings</small></div>
+  <div class="stat"><span>Total applications</span><strong>{{ counts.applications }}</strong><small>Submitted by students</small></div>
+  <div class="stat"><span>Pending review</span><strong>{{ counts.pending }}</strong><small>Awaiting employer action</small></div>
+  <div class="stat"><span>Accepted</span><strong>{{ counts.selected }}</strong><small>Successful applications</small></div>
+ </div>
+</section>
+<section id="internships" class="section">
+ <div class="section-head"><div><span class="eyebrow">DISCOVER</span><h2>Available internships</h2></div><input id="search" class="search" placeholder="Search title or company..." oninput="filterCards()"></div>
+ <div class="cards" id="cards">
+ {% for item in internships %}
+ <article class="job-card" data-search="{{ (item.title+' '+item.company+' '+item.location)|lower }}">
+  <div class="job-top"><span class="job-icon">▣</span><span class="tag">{{ item.mode }}</span></div>
+  <h3>{{ item.title }}</h3><p class="company">{{ item.company }}</p>
+  <div class="details"><span>⌖ {{ item.location }}</span><span>₹ {{ item.stipend|replace('₹','') }}</span><span>◷ {{ item.duration }}</span></div>
+  <p class="description">{{ item.description }}</p><p class="deadline">Apply before: {{ item.deadline }}</p>
+  <form method="post" action="{{ url_for('apply', internship_id=item.id) }}" class="apply-form">
+   <input name="student" placeholder="Your full name" required>
+   <input name="email" type="email" placeholder="Your email address" required>
+   <button class="btn full">Submit application</button>
+  </form>
+ </article>
+ {% else %}<p>No internships posted yet.</p>{% endfor %}
+ </div>
+</section>
+<section id="student" class="section split">
+ <div><span class="eyebrow">STUDENT PORTAL</span><h2>Application tracking</h2><p class="muted">Every submitted application appears in the table below. Check its current status here.</p></div>
+ <div class="panel"><h3>Student features</h3><ul class="feature-list"><li>Browse internship opportunities</li><li>Search by title, company or location</li><li>Submit an application</li><li>Track pending, accepted and rejected status</li></ul></div>
+</section>
+<section class="section">
+ <div class="section-head"><div><span class="eyebrow">MY ACTIVITY</span><h2>Application records</h2></div></div>
+ <div class="table-wrap"><table><thead><tr><th>Student</th><th>Internship</th><th>Company</th><th>Applied on</th><th>Status</th></tr></thead><tbody>
+ {% for a in applications %}<tr><td>{{a.student}}<small>{{a.email}}</small></td><td>{{a.title}}</td><td>{{a.company}}</td><td>{{a.applied_on}}</td><td><span class="status {{a.status|lower}}">{{a.status}}</span></td></tr>
+ {% else %}<tr><td colspan="5" class="empty">No applications submitted yet.</td></tr>{% endfor %}
+ </tbody></table></div>
+</section>
+<section id="employer" class="section">
+ <div class="section-head"><div><span class="eyebrow">EMPLOYER PORTAL</span><h2>Manage opportunities</h2></div><span class="tag">POSTING & REVIEW</span></div>
+ <div class="split employer-grid">
+ <form class="panel form-panel" method="post" action="{{url_for('add_internship')}}">
+  <h3>Post a new internship</h3>
+  <div class="form-grid">
+   <input name="title" placeholder="Internship title" required><input name="company" placeholder="Company name" required>
+   <input name="location" placeholder="Location" required><select name="mode"><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+   <input name="stipend" placeholder="Stipend (e.g. ₹8,000/month)" required><input name="duration" placeholder="Duration (e.g. 3 months)" required>
+   <input name="deadline" type="date" required><textarea name="description" placeholder="Internship description" required></textarea>
+  </div><button class="btn">Publish internship</button>
+ </form>
+ <div class="panel"><h3>Review applications</h3><p class="muted">Change the status after reviewing each application.</p>
+ {% for a in applications %}<div class="review-item"><div><b>{{a.student}}</b><small>{{a.title}} · {{a.company}}</small></div>
+ <form method="post" action="{{url_for('update_status',app_id=a.id)}}" class="status-form"><select name="status"><option {{'selected' if a.status=='Pending'}}>Pending</option><option {{'selected' if a.status=='Accepted'}}>Accepted</option><option {{'selected' if a.status=='Rejected'}}>Rejected</option></select><button class="small-btn">Update</button></form></div>
+ {% else %}<p class="empty">No applications to review.</p>{% endfor %}
+ </div></div>
+ <div class="panel manage"><h3>Current postings</h3>{% for item in internships %}<div class="review-item"><div><b>{{item.title}}</b><small>{{item.company}} · {{item.location}}</small></div><form method="post" action="{{url_for('delete_internship',item_id=item.id)}}" onsubmit="return confirm('Delete this internship and its applications?')"><button class="danger">Delete</button></form></div>{% endfor %}</div>
+</section>
+<section id="admin" class="section admin">
+ <div><span class="eyebrow">ADMINISTRATION</span><h2>System control</h2><p class="muted">Monitor overall activity through the dashboard statistics and reset sample records before another demonstration.</p></div>
+ <form method="post" action="{{url_for('reset_demo')}}" onsubmit="return confirm('Reset all demo applications and restore sample internships?')"><button class="outline">Reset demo data</button></form>
+</section>
+<footer><b>SISM</b><span>Student Internship Management System · Academic Prototype</span><span>Built with Flask & SQLite</span></footer>
+</main>
+<script src="{{url_for('static',filename='script.js')}}"></script>
+</body></html>
